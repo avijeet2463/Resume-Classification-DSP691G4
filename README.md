@@ -1,148 +1,107 @@
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "6e81af6c-21af-4dec-83e0-dc5e960f5a7b",
-   "metadata": {},
-   "source": [
-    "%%writefile README.md\n",
-    "# 📄 ResumeIQ — Automated NLP Resume Classifier\n",
-    "\n",
-    "![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)\n",
-    "![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688?logo=fastapi&logoColor=white)\n",
-    "![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?logo=scikitlearn&logoColor=white)\n",
-    "![Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?logo=render&logoColor=black)\n",
-    "\n",
-    "An end-to-end NLP & Machine Learning web application that automatically parses, cleans, and classifies `.pdf` and `.docx` resumes into four technical roles: **React Developer**, **SQL Developer**, **Workday**, and **PeopleSoft**.\n",
-    "\n",
-    "🔗 **Live Web App:** [https://resume-classification-dsp691g4.onrender.com](https://resume-classification-dsp691g4.onrender.com)  \n",
-    "*(Note: Hosted on Render's free tier — initial load after 15 minutes of inactivity may take ~30–50 seconds to wake up.)*\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## ✨ Key Features\n",
-    "- **Multi-Format Parsing:** Extracts text cleanly from `.pdf` (PyMuPDF) and `.docx` (python-docx) files with graceful error handling for corrupted or scanned files.\n",
-    "- **NLP Preprocessing Pipeline:** Lowercasing, URL/email/noise removal, NLTK stopword filtering, and WordNet lemmatization.\n",
-    "- **ML Classification & Telemetry:** Tuned TF-IDF + Logistic Regression pipeline outputting predicted role, confidence score, and full 4-class probability distribution.\n",
-    "- **Keyword Attribution:** Highlights the top matched domain keywords driving each prediction.\n",
-    "- **Batch Processing & CSV Export:** Upload multiple resumes at once, view batch KPI metrics, and download structured results as a `.csv` file.\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## 📸 Screenshots\n",
-    "\n",
-    "### Upload Interface\n",
-    "![Upload Interface](screenshots/home.png.jpg)\n",
-    "\n",
-    "### Multi-File Batch Queue\n",
-    "![Batch Upload Queue](screenshots/results1.png.jpg)\n",
-    "\n",
-    "### Batch KPI Summary & SQL Developer Prediction\n",
-    "![Batch KPI & SQL Result](screenshots/results2.png.jpg)\n",
-    "\n",
-    "### Workday & React Developer Predictions\n",
-    "![Workday & React Results](screenshots/results3.png.jpg)\n",
-    "\n",
-    "### PeopleSoft Prediction & Keyword Attribution\n",
-    "![PeopleSoft Result](screenshots/results4.png.jpg)\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## 🗂️ Repository Structure\n",
-    "```text\n",
-    "Resume-Classification-DSP691G4/\n",
-    "├── Dataset/                                  # Raw & standardized resume dataset\n",
-    "├── Resume Classification(week1-EDA).ipynb    # Week 1: Text extraction & Exploratory Data Analysis\n",
-    "├── Resume Classification(week2-Model Building & Evaluation).ipynb  # Week 2: Model benchmarking & tuning\n",
-    "├── Resume Classification(week3-Deployment)/  # Week 3: Production FastAPI + Web Frontend\n",
-    "│   ├── main.py                               # FastAPI backend & /api/predict endpoint\n",
-    "│   ├── static/\n",
-    "│   │   └── index.html                        # Dark-mode SaaS frontend UI\n",
-    "│   ├── parser.py                             # PDF & DOCX text extraction module\n",
-    "│   ├── preprocess.py                         # NLTK text cleaning & lemmatization\n",
-    "│   ├── predictor.py                          # Model loader & inference helper\n",
-    "│   ├── insights.py                           # Keyword attribution & CSV export\n",
-    "│   ├── test_app.py                           # Automated edge-case & dependency tests\n",
-    "│   ├── resume_classifier_pipeline.pkl        # Trained TF-IDF + Logistic Regression pipeline\n",
-    "│   ├── label_encoder.pkl                     # Target role label encoder\n",
-    "│   └── requirements.txt                      # Deployment dependencies\n",
-    "├── screenshots/                              # App UI screenshots\n",
-    "└── README.md\n",
-    "```\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## 🚀 Run Locally\n",
-    "\n",
-    "1. **Clone the repository:**\n",
-    "   ```bash\n",
-    "   git clone [https://github.com/avijeet2463/Resume-Classification-DSP691G4.git](https://github.com/avijeet2463/Resume-Classification-DSP691G4.git)\n",
-    "   cd \"Resume-Classification-DSP691G4/Resume Classification(week3-Deployment)\"\n",
-    "   ```\n",
-    "\n",
-    "2. **Install dependencies:**\n",
-    "   ```bash\n",
-    "   pip install -r requirements.txt\n",
-    "   ```\n",
-    "\n",
-    "3. **Run automated tests (optional):**\n",
-    "   ```bash\n",
-    "   python test_app.py\n",
-    "   ```\n",
-    "\n",
-    "4. **Start the local server:**\n",
-    "   ```bash\n",
-    "   uvicorn main:app --reload\n",
-    "   ```\n",
-    "   Open **`http://127.0.0.1:8000`** in your browser.\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## 🛠️ Tech Stack\n",
-    "- **Backend:** FastAPI, Uvicorn, Python\n",
-    "- **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6)\n",
-    "- **NLP & ML:** Scikit-Learn, NLTK, Pandas, NumPy, Joblib\n",
-    "- **Document Parsing:** PyMuPDF (`fitz`), `python-docx`\n",
-    "- **Deployment:** Render (Web Service)\n",
-    "\n",
-    "---\n",
-    "\n",
-    "## 👥 Project Team — DSP691 Group 4\n",
-    "- **Avijeet Mohapatra**\n",
-    "- **Akshaya**\n",
-    "- **Purnima**\n",
-    "- **Safvan**\n",
-    "- **Sidharth**"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "ebeeec78-aae5-4988-9d25-41c39d335623",
-   "metadata": {},
-   "outputs": [],
-   "source": []
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3 (ipykernel)",
-   "language": "python",
-   "name": "python3"
-  },
-  "language_info": {
-   "codemirror_mode": {
-    "name": "ipython",
-    "version": 3
-   },
-   "file_extension": ".py",
-   "mimetype": "text/x-python",
-   "name": "python",
-   "nbconvert_exporter": "python",
-   "pygments_lexer": "ipython3",
-   "version": "3.14.6"
-  }
- },
- "nbformat": 4,
- "nbformat_minor": 5
-}
+# 📄 ResumeIQ — Automated NLP Resume Classifier
+
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688?logo=fastapi&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?logo=scikitlearn&logoColor=white)
+![Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?logo=render&logoColor=black)
+
+An end-to-end NLP & Machine Learning web application that automatically parses, cleans, and classifies `.pdf` and `.docx` resumes into four technical roles: **React Developer**, **SQL Developer**, **Workday**, and **PeopleSoft**.
+
+🔗 **Live Web App:** [https://resume-classification-dsp691g4.onrender.com](https://resume-classification-dsp691g4.onrender.com)  
+*(Note: Hosted on Render's free tier — initial load after 15 minutes of inactivity may take ~30–50 seconds to wake up.)*
+
+---
+
+## ✨ Key Features
+- **Multi-Format Parsing:** Extracts text cleanly from `.pdf` (PyMuPDF) and `.docx` (python-docx) files with graceful error handling for corrupted or scanned files.
+- **NLP Preprocessing Pipeline:** Lowercasing, URL/email/noise removal, NLTK stopword filtering, and WordNet lemmatization.
+- **ML Classification & Telemetry:** Tuned TF-IDF + Logistic Regression pipeline outputting predicted role, confidence score, and full 4-class probability distribution.
+- **Keyword Attribution:** Highlights the top matched domain keywords driving each prediction.
+- **Batch Processing & CSV Export:** Upload multiple resumes at once, view batch KPI metrics, and download structured results as a `.csv` file.
+
+---
+
+## 📸 Screenshots
+
+### Upload Interface
+![Upload Interface](screenshots/home.png.png)
+
+### Multi-File Batch Queue
+![Batch Upload Queue](screenshots/results1.png.png)
+
+### Batch KPI Summary & SQL Developer Prediction
+![Batch KPI & SQL Result](screenshots/results2.png.png)
+
+### Workday & React Developer Predictions
+![Workday & React Results](screenshots/results3.png.png)
+
+### PeopleSoft Prediction & Keyword Attribution
+![PeopleSoft Result](screenshots/results4.png.png)
+
+---
+
+## 🗂️ Repository Structure
+```text
+Resume-Classification-DSP691G4/
+├── Dataset/                                  # Raw & standardized resume dataset
+├── Resume Classification(week1-EDA).ipynb    # Week 1: Text extraction & Exploratory Data Analysis
+├── Resume Classification(week2-Model Building & Evaluation).ipynb  # Week 2: Model benchmarking & tuning
+├── Resume Classification(week3-Deployment)/  # Week 3: Production FastAPI + Web Frontend
+│   ├── main.py                               # FastAPI backend & /api/predict endpoint
+│   ├── static/
+│   │   └── index.html                        # Dark-mode SaaS frontend UI
+│   ├── parser.py                             # PDF & DOCX text extraction module
+│   ├── preprocess.py                         # NLTK text cleaning & lemmatization
+│   ├── predictor.py                          # Model loader & inference helper
+│   ├── insights.py                           # Keyword attribution & CSV export
+│   ├── test_app.py                           # Automated edge-case & dependency tests
+│   ├── resume_classifier_pipeline.pkl        # Trained TF-IDF + Logistic Regression pipeline
+│   ├── label_encoder.pkl                     # Target role label encoder
+│   └── requirements.txt                      # Deployment dependencies
+├── screenshots/                              # App UI screenshots
+└── README.md
+```
+
+---
+
+## 🚀 Run Locally
+
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/avijeet2463/Resume-Classification-DSP691G4.git](https://github.com/avijeet2463/Resume-Classification-DSP691G4.git)
+   cd "Resume-Classification-DSP691G4/Resume Classification(week3-Deployment)"
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Run automated tests (optional):**
+   ```bash
+   python test_app.py
+   ```
+
+4. **Start the local server:**
+   ```bash
+   uvicorn main:app --reload
+   ```
+   Open **`http://127.0.0.1:8000`** in your browser.
+
+---
+
+## 🛠️ Tech Stack
+- **Backend:** FastAPI, Uvicorn, Python
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6)
+- **NLP & ML:** Scikit-Learn, NLTK, Pandas, NumPy, Joblib
+- **Document Parsing:** PyMuPDF (`fitz`), `python-docx`
+- **Deployment:** Render (Web Service)
+
+---
+
+## 👥 Project Team — DSP691 Group 4
+- **Avijeet Mohapatra**
+- **Akshaya**
+- **Purnima**
+- **Safvan**
+- **Sidharth**
