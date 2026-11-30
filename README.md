@@ -101,7 +101,9 @@ Resume-Classification-DSP691G4/
 
 ## 👥 Project Team — DSP691 Group 4
 - **Avijeet Mohapatra**
-- **Akshaya**
-- **Purnima**
-- **Safvan**
-- **Sidharth**
+- **Pothuraju Akshayarani**
+- **Paurnima Narayan Patil**
+- **Safvan Yasim**
+- **SIDHARTH K**
+- **Sonal Dattatray Walunj**
+- **Gangadhar V Gudimath**
