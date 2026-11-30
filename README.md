@@ -24,19 +24,19 @@ An end-to-end NLP & Machine Learning web application that automatically parses, 
 ## 📸 Screenshots
 
 ### Upload Interface
-![Upload Interface](screenshots/home.png.png)
+![Upload Interface](screenshots/home.png.jpg.png)
 
 ### Multi-File Batch Queue
-![Batch Upload Queue](screenshots/results1.png.png)
+![Batch Upload Queue](screenshots/results1.png.jpg.png)
 
 ### Batch KPI Summary & SQL Developer Prediction
-![Batch KPI & SQL Result](screenshots/results2.png.png)
+![Batch KPI & SQL Result](screenshots/results2.png.jpg.png)
 
 ### Workday & React Developer Predictions
-![Workday & React Results](screenshots/results3.png.png)
+![Workday & React Results](screenshots/results3.png.jpg.png)
 
 ### PeopleSoft Prediction & Keyword Attribution
-![PeopleSoft Result](screenshots/results4.png.png)
+![PeopleSoft Result](screenshots/results4.png.jpg.png)
 
 ---
 
