@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeIQ — Automated NLP Resume Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0e131f;
+      --surface-elevated: #141b2d;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hover: rgba(99, 102, 241, 0.45);
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --accent-glow: rgba(99, 102, 241, 0.18);
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.18), transparent),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.08), transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 15, 0.75);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Main Container */
+    main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      flex: 1;
+    }
+
+    .hero {
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 640px;
+      line-height: 1.55;
+    }
+
+    /* Upload Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .drop-zone {
+      border: 1.5px dashed rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    .drop-zone input {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 0.9rem;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .drop-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-title span {
+      color: #818cf8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .drop-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Selected File Chips */
+    .file-queue {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1.15rem;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .file-size {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .remove-btn:hover {
+      color: var(--danger);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.25rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-left,
+    .action-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.75rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Results Grid */
+    .results-section {
+      margin-top: 1.5rem;
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .result-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .role-badge.high {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .role-badge.low {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.75rem;
+      margin-top: 1.15rem;
+    }
+
+    @media (max-width: 760px) {
+      .card-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-heading {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .bars {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 56px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .bar-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-row.top .bar-label {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-row.top .bar-fill {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .bar-pct {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .bar-row.top .bar-pct {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-content: flex-start;
+    }
+
+    .kw-chip {
+      background: rgba(99, 102, 241, 0.1);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .review-note {
+      margin-top: 0.85rem;
+      font-size: 0.78rem;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.88rem;
+      margin-top: 0.6rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <span>ResumeIQ</span>
+      </div>
+      <div class="nav-meta">
+        <span class="pill mono">TF-IDF + Logistic Regression</span>
+        <span class="pill"><span class="status-dot"></span>API Online</span>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <h1>Automated Resume Classification</h1>
+      <p>
+        Upload single or batch resumes in <span class="mono">.pdf</span> or <span class="mono">.docx</span> format to classify candidates across React, SQL, Workday, and PeopleSoft roles with confidence telemetry and keyword attribution.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf,.docx" multiple />
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="drop-title">Drag & drop resumes here, or <span>browse files</span></div>
+        <div class="drop-sub">Supports PDF and DOCX • Multi-file batch processing enabled</div>
+      </div>
+
+      <div class="file-queue" id="fileQueue"></div>
+
+      <div class="action-bar">
+        <div class="action-left">
+          <button class="btn btn-primary" id="predictBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Run Classification
+          </button>
+          <button class="btn btn-ghost" id="clearBtn" style="display:none;">Clear</button>
+        </div>
+        <div class="action-right">
+          <button class="btn btn-ghost" id="csvBtn" style="display:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid" style="display:none;"></section>
+    <section class="results-section" id="results"></section>
+  </main>
+
+  <footer>
+    Built with FastAPI & Scikit-Learn • DSP691 Group 4 — Resume Classification Pipeline
+  </footer>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileQueue = document.getElementById("fileQueue");
+    const predictBtn = document.getElementById("predictBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const csvBtn = document.getElementById("csvBtn");
+    const kpiGrid = document.getElementById("kpiGrid");
+    const resultsDiv = document.getElementById("results");
+
+    let selectedFiles = [];
+    let lastValidResults = [];
+
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
+    dropZone.ondragleave = () => dropZone.classList.remove("dragover");
+    dropZone.ondrop = (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      addFiles(e.dataTransfer.files);
+    };
+    fileInput.onchange = (e) => {
+      addFiles(e.target.files);
+      fileInput.value = "";
+    };
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList);
+      incoming.forEach(file => {
+        if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+          selectedFiles.push(file);
+        }
+      });
+      renderQueue();
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderQueue();
+    }
+
+    function renderQueue() {
+      fileQueue.innerHTML = selectedFiles.map((f, i) => `
+        <div class="file-chip">
+          <span class="mono">${f.name}</span>
+          <span class="file-size mono">${formatSize(f.size)}</span>
+          <button class="remove-btn" onclick="removeFile(${i})" title="Remove">&times;</button>
+        </div>
+      `).join("");
+
+      const hasFiles = selectedFiles.length > 0;
+      predictBtn.disabled = !hasFiles;
+      clearBtn.style.display = hasFiles ? "inline-flex" : "none";
+    }
+
+    clearBtn.onclick = () => {
+      selectedFiles = [];
+      lastValidResults = [];
+      renderQueue();
+      resultsDiv.innerHTML = "";
+      kpiGrid.style.display = "none";
+      csvBtn.style.display = "none";
+    };
+
+    predictBtn.onclick = async () => {
+      predictBtn.disabled = true;
+      predictBtn.innerHTML = `<span class="spinner"></span> Analyzing...`;
+      resultsDiv.innerHTML = "";
+      kpiGrid.style.display = "none";
+      csvBtn.style.display = "none";
+
+      const formData = new FormData();
+      selectedFiles.forEach(f => formData.append("files", f));
+
+      try {
+        const res = await fetch("/api/predict", { method: "POST", body: formData });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        lastValidResults = data.results.filter(r => !r.error);
+        renderKPIs(data.results, lastValidResults);
+        renderResults(data.results);
+
+        if (lastValidResults.length > 0) {
+          csvBtn.style.display = "inline-flex";
+        }
+      } catch (err) {
+        resultsDiv.innerHTML = `
+          <div class="result-card">
+            <div class="file-title">Connection Error</div>
+            <div class="error-msg">Could not reach /api/predict (${err.message}). Verify the FastAPI server is running.</div>
+          </div>
+        `;
+      } finally {
+        predictBtn.disabled = selectedFiles.length === 0;
+        predictBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Run Classification
+        `;
+      }
+    };
+
+    function renderKPIs(allItems, validItems) {
+      if (validItems.length === 0) return;
+
+      const avgConf = (validItems.reduce((sum, r) => sum + r.confidence, 0) / validItems.length).toFixed(1);
+      const highConfCount = validItems.filter(r => r.confidence >= 60).length;
+
+      const roleCounts = {};
+      validItems.forEach(r => { roleCounts[r.role] = (roleCounts[r.role] || 0) + 1; });
+      const topRole = Object.entries(roleCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+      kpiGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Resumes Processed</div>
+          <div class="kpi-value mono">${validItems.length} / ${allItems.length}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg. Confidence</div>
+          <div class="kpi-value mono">${avgConf}%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Primary Role</div>
+          <div class="kpi-value">${topRole}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">High Confidence (≥60%)</div>
+          <div class="kpi-value mono">${highConfCount}</div>
+        </div>
+      `;
+      kpiGrid.style.display = "grid";
+    }
+
+    function renderResults(items) {
+      resultsDiv.innerHTML = items.map(item => {
+        if (item.error) {
+          return `
+            <div class="result-card">
+              <div class="file-title mono">${item.filename}</div>
+              <div class="error-msg">${item.error}</div>
+            </div>
+          `;
+        }
+
+        const sortedProbs = Object.entries(item.probabilities).sort((a, b) => b[1] - a[1]);
+        const isHigh = item.confidence >= 60;
+
+        const barsHtml = sortedProbs.map(([role, pct], idx) => `
+          <div class="bar-row ${idx === 0 ? "top" : ""}">
+            <span class="bar-label">${role}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span class="bar-pct mono">${pct.toFixed(2)}%</span>
+          </div>
+        `).join("");
+
+        const kwHtml = item.keywords.length
+          ? item.keywords.map(k => `<span class="kw-chip mono">${k}</span>`).join("")
+          : `<span class="drop-sub">No strong role-specific keywords matched.</span>`;
+
+        const reviewNote = !isHigh
+          ? `<div class="review-note">Low confidence (&lt;60%) — candidate may have hybrid skills or an out-of-domain profile. Manual review recommended.</div>`
+          : "";
+
+        return `
+          <div class="result-card">
+            <div class="card-top">
+              <div class="file-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span class="mono">${item.filename}</span>
+              </div>
+              <span class="role-badge ${isHigh ? "high" : "low"}">
+                ${item.role} • <span class="mono">${item.confidence.toFixed(2)}%</span>
+              </span>
+            </div>
+
+            <div class="card-body">
+              <div>
+                <div class="sub-heading">Role Probability Distribution</div>
+                <div class="bars">${barsHtml}</div>
+              </div>
+              <div>
+                <div class="sub-heading">Top Matched Keywords</div>
+                <div class="keywords">${kwHtml}</div>
+                ${reviewNote}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    csvBtn.onclick = () => {
+      const header = "Filename,Predicted Role,Confidence (%),Top Matched Keywords\n";
+      const rows = lastValidResults.map(r =>
+        `"${r.filename}","${r.role}",${r.confidence},"${r.keywords.join(", ")}"`
+      ).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "resume_classification_results.csv";
+      a.click();
+    };
+  </script>
+</body>
+</html>
